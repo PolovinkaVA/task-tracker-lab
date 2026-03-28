@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Tasks | Task Tracker{% endblock %}
+
+{% block content %}
+<section class="dashboard-top">
+    <div>
+        <h1>Your tasks</h1>
+        <p class="muted">Manage personal tasks and monitor their execution status.</p>
+    </div>
+    <a class="button primary" href="{{ url_for('main.create_task') }}">+ New task</a>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <span>Total</span>
+        <strong>{{ total_count }}</strong>
+    </article>
+    <article class="stat-card">
+        <span>Open</span>
+        <strong>{{ open_count }}</strong>
+    </article>
+    <article class="stat-card">
+        <span>Done</span>
+        <strong>{{ done_count }}</strong>
+    </article>
+</section>
+
+<section class="filters">
+    <a class="chip {% if status_filter == 'all' %}active{% endif %}" href="{{ url_for('main.task_list', status='all') }}">All</a>
+    <a class="chip {% if status_filter == 'open' %}active{% endif %}" href="{{ url_for('main.task_list', status='open') }}">Open</a>
+    <a class="chip {% if status_filter == 'done' %}active{% endif %}" href="{{ url_for('main.task_list', status='done') }}">Done</a>
+</section>
+
+{% if tasks %}
+<section class="task-grid">
+    {% for task in tasks %}
+        <article class="task-card {% if task.is_done %}task-done{% endif %}">
+            <div class="task-head">
+                <div>
+                    <h3>{{ task.title }}</h3>
+                    <p class="muted small">Priority: {{ task.priority|capitalize }}</p>
+                </div>
+                <span class="status-badge">{{ task.status|capitalize }}</span>
+            </div>
+            <p>{{ task.description or 'No description' }}</p>
+            <div class="task-meta">
+                <span>Created: {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                <span>Due date: {{ task.due_date.strftime('%Y-%m-%d') if task.due_date else 'Not set' }}</span>
+            </div>
+            <div class="task-actions">
+                <form method="post" action="{{ url_for('main.toggle_task', task_id=task.id) }}">
+                    <button class="button secondary" type="submit">
+                        {% if task.is_done %}Mark as open{% else %}Mark as done{% endif %}
+                    </button>
+                </form>
+                <a class="button secondary" href="{{ url_for('main.edit_task', task_id=task.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('main.delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete task?');">
+                    <button class="button danger" type="submit">Delete</button>
+                </form>
+            </div>
+        </article>
+    {% endfor %}
+</section>
+{% else %}
+<section class="empty-card">
+    <h2>No tasks found</h2>
+    <p>There are no tasks for the selected filter yet.</p>
+</section>
+{% endif %}
+{% endblock %}

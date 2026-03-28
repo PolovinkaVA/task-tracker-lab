@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Welcome | Task Tracker{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <h1>Simple task tracking for everyday work</h1>
+    <p>
+        This training project was created for the course on debugging and software testing methods.
+        It allows a user to register, create tasks, edit them, delete them, and filter the list by status.
+    </p>
+    <div class="hero-actions">
+        <a class="button primary" href="{{ url_for('main.register') }}">Create account</a>
+        <a class="button secondary" href="{{ url_for('main.login') }}">Log in</a>
+    </div>
+</section>
+{% endblock %}
